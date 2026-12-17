@@ -203,11 +203,12 @@ function boothName(b) {
     if (line) lines.push(line.trim());
     if (lines.length * size * 1.15 <= height) break;
   }
-  const top = cy - (lines.length-1)*size*1.15/2;
+  // Position the first alphabetic baseline explicitly for multiline SVG text in WebKit.
+  const top = cy + size*.34 - (lines.length-1)*size*1.15/2;
   const rows = lines.map((line,i) =>
     `<tspan x="${cx}" y="${top+i*size*1.15}">${escapeHTML(line)}</tspan>`
   ).join('');
-  return `<text class="boothName" dominant-baseline="central" style="font-size:${size}px">${rows}</text>`;
+  return `<text class="boothName" text-rendering="geometricPrecision" style="font-size:${size}px">${rows}</text>`;
 }
 
 function setLabelMode(names) {
