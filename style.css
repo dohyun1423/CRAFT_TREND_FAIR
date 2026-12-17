@@ -54,9 +54,14 @@ nav .active:after{content:"";position:absolute;bottom:-1px;left:0;right:0;backgr
 body:has(.wide),body:has(dialog[open]){overflow:hidden}
 .line,.bar,.mapFoot{justify-content:space-between;gap:8px}
 .bar{padding:19px 22px}
+.bar h2{white-space:nowrap;flex:none}
 .controls{gap:1px}
 .controls button,#theme:hover{background:var(--soft)}
 .controls button{height:35px;width:36px;border-radius:7px}
+.controls #labelMode{width:auto;padding:3px;gap:0;margin-right:9px;color:var(--dim);font-size:13px}
+#labelMode span{height:100%;padding:0 9px;border-radius:5px;white-space:nowrap}
+#labelMode[aria-pressed="false"] span:first-child,
+#labelMode[aria-pressed="true"] span:last-child{background:var(--ink);color:var(--paper)}
 .controls #reset{width:57px;border-radius:0;font:600 13px Arial,sans-serif}
 .controls #smaller{border-radius:8px 0 0 8px}
 .controls #larger{border-radius:0 8px 8px 0}
@@ -67,6 +72,9 @@ body:has(.wide),body:has(dialog[open]){overflow:hidden}
 #floor g{cursor:pointer}
 #floor text,#markers text{font:bold 10.7px Arial,sans-serif;letter-spacing:-.03em;text-anchor:middle;pointer-events:none}
 #floor .landmark{font:700 14px "Malgun Gothic",sans-serif}
+#floor .boothName{font-family:Arial,"Malgun Gothic",sans-serif;letter-spacing:0}
+#map:not(.names) .boothName,#map.names .boothNumber{display:none}
+#map.names #markers .symbol{transform:var(--corner) scale(.47)}
 #floor .entry{font:700 20px "Malgun Gothic",sans-serif;fill:var(--ink)}
 #floor rect{stroke:var(--map);stroke-width:1.8}
 #floor .faded{opacity:.21}
@@ -183,10 +191,19 @@ dialog p b{display:block;color:var(--ink)}
  .mapFoot a{gap:2px}
  .bar h2{font-size:16px}
  .controls button{height:31px;width:30px}
+ .controls #labelMode{font-size:12px;margin-right:6px}
+ #labelMode span{padding:0 6px}
  .controls #reset{width:46px}
  .panel{border-radius:15px}
  .grid{gap:12px}
  dialog{padding:16px}
  input{font-size:16px}
  footer.wrap{font-size:11px;gap:5px}
+}
+@media(max-width:365px){
+ .bar{padding:10px 8px;gap:4px}
+ .bar h2{font-size:14px}
+ .controls #full{margin-left:4px}
+ .controls #reset{width:40px}
+ #labelMode span{padding:0 4px}
 }

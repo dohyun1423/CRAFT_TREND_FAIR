@@ -172,12 +172,63 @@ function showDetail(no) {
 }
 
 const center = ({rect:[x,y,w,h]}) => [x+w/2,y+h/2];
+const labelMeasure = document.createElement('canvas').getContext('2d');
+labelMeasure.font = '700 100px Arial, "Malgun Gothic", sans-serif';
+
+// Fit each name in floor-plan units so pinching scales the label with its booth.
+function boothName(b) {
+  const [cx,cy] = center(b);
+  const width = b.rect[2] - 4;
+  const height = b.rect[3] - 4;
+  const letters = Array.from(b.name.trim());
+  const widths = letters.map(char => labelMeasure.measureText(char).width / 100);
+  // Keep short names such as 엄성희 on one line and avoid splitting six syllables into three.
+  const nameWidth = widths.reduce((sum,w) => sum+w, 0);
+  const columns = nameWidth <= 3 ? nameWidth : 3;
+  let size = Math.min(11, width / columns);
+  let lines;
+  for (; size >= 3; size -= .5) {
+    lines = [];
+    let line = '', used = 0;
+    for (const [i,char] of letters.entries()) {
+      if (used + widths[i]*size > width + .01 && line) {
+        lines.push(line.trim());
+        line = '';
+        used = 0;
+      }
+      if (!line && char === ' ') continue;
+      line += char;
+      used += widths[i]*size;
+    }
+    if (line) lines.push(line.trim());
+    if (lines.length * size * 1.15 <= height) break;
+  }
+  const top = cy - (lines.length-1)*size*1.15/2;
+  const rows = lines.map((line,i) =>
+    `<tspan x="${cx}" y="${top+i*size*1.15}">${escapeHTML(line)}</tspan>`
+  ).join('');
+  return `<text class="boothName" dominant-baseline="central" style="font-size:${size}px">${rows}</text>`;
+}
+
+function setLabelMode(names) {
+  $('map').classList.toggle('names', names);
+  $('labelMode').setAttribute('aria-pressed', names);
+  $('labelMode').title = names ? '부스 번호로 전환' : '부스 이름으로 전환';
+}
+setLabelMode(read('showNames',false));
+$('labelMode').onclick = () => {
+  const names = !$('map').classList.contains('names');
+  setLabelMode(names);
+  save('showNames', names);
+};
+
 const labels = {A001:'안내|보관',A034:'비즈니스|라운지',B001:'쇼케이스관',B020:'카페',B047:'다목적|공간',B075:'기획관',B121:'KCDF 홍보관',B122:'마루누마|예술의 숲',B123:'KCDF 홍보관',C002:'전통공예 라운지',G003:'VIP 라운지',E013:'프레스'};
 $('floor').innerHTML = booths.map(b => {
   const [x,y,w,h]=b.rect, [cx,cy]=center(b);
   const lines = labels[b.no]?.split('|');
   const text = lines ? lines.map((l,i)=>`<text class="landmark" x="${cx}" y="${cy+6+(i-(lines.length-1)/2)*16}" style="font-size:${w<65?10:14}px">${l}</text>`).join('') :
-    `<text x="${cx}" y="${cy+3.6}" style="font-size:${w<28?9.5:10.7}px">${b.no}</text>`;
+    `<text class="${b.id?'boothNumber':''}" x="${cx}" y="${cy+3.6}" style="font-size:${w<28?9.5:10.7}px">${b.no}</text>` +
+    (b.id ? boothName(b) : '');
   return `<g data-open="${b.no}" fill="#242721"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3.2" fill="${b.color}"/>${text}</g>`;
 }).join('') + [390,1094].map((x,i)=>`<path d="M${x-48} 851h96" stroke="currentColor" stroke-width="7"/><text class="entry" x="${x}" y="835">↑ 출입구 A${i?'1·A2':'3·A4'}</text>`).join('');
 const cells=new Map([...$('floor').querySelectorAll('g')].map(el=>[el.dataset.open,el]));
@@ -187,12 +238,17 @@ function shade(visible) {
     el.classList.toggle('highlight',visible?.size===1 && visible.has(no));
   }
 }
+function marker(no,content) {
+  const booth = byNo.get(no);
+  const [x,y] = center(booth);
+  const [, ,w,h] = booth.rect;
+  return `<g transform="translate(${x} ${y})"><g class="symbol" style="--corner:translate(${w/2}px,${-h/2}px)">${content}</g></g>`;
+}
 function mark(order,numbered=false) {
   $('markers').innerHTML=order.map((no,i)=>{
-    const [x,y]=center(byNo.get(no));
     const r=numbered?13:9;
-    return `<g transform="translate(${x} ${y})"><circle r="${r}" fill="#b93519" stroke="white" stroke-width="2"/>
-      ${numbered?`<text y="5" style="font-size:${i>=99?11:15}px">${i+1}</text>`:'<path d="M0 4C-12-3-3-7 0-3C3-7 12-3 0 4" fill="white"/>'}</g>`;
+    return marker(no,`<circle r="${r}" fill="#b93519" stroke="white" stroke-width="2"/>
+      ${numbered?`<text y="5" style="font-size:${i>=99?11:15}px">${i+1}</text>`:'<path d="M0 4C-12-3-3-7 0-3C3-7 12-3 0 4" fill="white"/>'}`);
   }).join('');
 }
 let zoom=1, mx=757.5, my=491.5;
@@ -287,8 +343,7 @@ function plan() {
   mark(order,true);
   if (byNo.has(door)) {
     cells.get(door).classList.remove('faded');
-    const [x,y] = center(byNo.get(door));
-    $('markers').insertAdjacentHTML('beforeend',`<circle cx="${x}" cy="${y}" r="14" fill="#213b34"/><text x="${x}" y="${y+4}" style="font-size:11px">출발</text>`);
+    $('markers').insertAdjacentHTML('beforeend',marker(door,'<circle r="14" fill="#213b34"/><text y="4" style="font-size:11px">출발</text>'));
   }
   $('list').innerHTML = order.map((no,i)=>row(byNo.get(no),'plan',i)).join('') ||
     '<p class="empty">출발지 외에 방문할 곳을 추가하세요.</p>';
