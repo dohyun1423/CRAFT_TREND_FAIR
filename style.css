@@ -55,17 +55,16 @@ body:has(.wide),body:has(dialog[open]){overflow:hidden}
 .line,.bar,.mapFoot{justify-content:space-between;gap:8px}
 .bar{padding:19px 22px}
 .bar h2{white-space:nowrap;flex:none}
-.controls{gap:1px}
+.controls{gap:0;flex:none}
 .controls button,#theme:hover{background:var(--soft)}
-.controls button{height:35px;width:36px;border-radius:7px}
-.controls #labelMode{width:auto;padding:3px;gap:0;margin-right:9px;color:var(--dim);font-size:13px}
-#labelMode span{height:100%;padding:0 9px;border-radius:5px;white-space:nowrap}
-#labelMode[aria-pressed="false"] span:first-child,
-#labelMode[aria-pressed="true"] span:last-child{background:var(--ink);color:var(--paper)}
-.controls #reset{width:57px;border-radius:0;font:600 13px Arial,sans-serif}
-.controls #smaller{border-radius:8px 0 0 8px}
+.controls button{height:44px;width:44px;flex:none;border-radius:8px;white-space:nowrap;touch-action:manipulation;appearance:none}
+#labelMode{display:flex;flex:none;border-radius:9px;background:var(--soft);margin-right:4px}
+#labelMode button{width:52px;font-size:14px;color:var(--dim);background:transparent}
+#labelMode button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.controls #reset{width:58px;border-radius:0;font:600 13px Arial,sans-serif}
+.controls #smaller{margin-left:8px;border-radius:8px 0 0 8px}
 .controls #larger{border-radius:0 8px 8px 0}
-.controls #full{margin-left:9px}
+.controls #full{margin-left:8px}
 #surface{position:relative;background:var(--map);flex:1;margin:0 18px;border-radius:12px;overflow:hidden}
 #map{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
 #map:active{cursor:grabbing}
@@ -190,20 +189,21 @@ dialog p b{display:block;color:var(--ink)}
  .mapFoot{font-size:11px;padding:10px 11px}
  .mapFoot a{gap:2px}
  .bar h2{font-size:16px}
- .controls button{height:31px;width:30px}
- .controls #labelMode{font-size:12px;margin-right:6px}
- #labelMode span{padding:0 6px}
- .controls #reset{width:46px}
  .panel{border-radius:15px}
  .grid{gap:12px}
  dialog{padding:16px}
  input{font-size:16px}
  footer.wrap{font-size:11px;gap:5px}
 }
-@media(max-width:365px){
- .bar{padding:10px 8px;gap:4px}
- .bar h2{font-size:14px}
- .controls #full{margin-left:4px}
- .controls #reset{width:40px}
- #labelMode span{padding:0 4px}
+@media(max-width:480px){
+ .bar{padding:10px}
+ .bar h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+ .controls{width:100%}
+ #labelMode{margin-right:auto}
+}
+@media(max-width:359px){
+ .bar{padding:8px}
+ .controls button{width:40px}
+ .controls #reset{width:52px}
+ #labelMode button{width:44px;font-size:13px}
 }

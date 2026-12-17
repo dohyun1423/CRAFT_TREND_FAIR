@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>공예트렌드페어 2026 | 부스 지도와 관람 동선</title>
   <meta name="description" content="코엑스 A홀 공예트렌드페어 참가사 306곳을 찾고, 찜한 부스를 잇는 관람 동선을 계획하세요.">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=3">
   <script defer src="data.js"></script>
   <script defer src="route.js"></script>
-  <script defer src="app.js"></script>
+  <script defer src="app.js?v=3"></script>
 </head>
 <body>
 <header>
@@ -40,9 +40,10 @@
       <div class="bar">
         <h2 id="mapTitle">부스 배치도</h2>
         <div class="controls">
-          <button id="labelMode" aria-label="부스 이름 표시" aria-pressed="false" aria-controls="map">
-            <span>번호</span><span>이름</span>
-          </button>
+          <div id="labelMode" role="group" aria-label="지도에 표시할 항목">
+            <button type="button" id="numberLabels" aria-pressed="true" aria-controls="map">번호</button>
+            <button type="button" id="nameLabels" aria-pressed="false" aria-controls="map">이름</button>
+          </div>
           <button id="smaller" aria-label="축소"><i data-icon="minus"></i></button>
           <button id="reset" aria-label="지도 전체 보기">100%</button>
           <button id="larger" aria-label="확대"><i data-icon="plus"></i></button>

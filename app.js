@@ -212,15 +212,13 @@ function boothName(b) {
 
 function setLabelMode(names) {
   $('map').classList.toggle('names', names);
-  $('labelMode').setAttribute('aria-pressed', names);
-  $('labelMode').title = names ? '부스 번호로 전환' : '부스 이름으로 전환';
+  $('numberLabels').setAttribute('aria-pressed', !names);
+  $('nameLabels').setAttribute('aria-pressed', names);
+  save('showNames', names);
 }
 setLabelMode(read('showNames',false));
-$('labelMode').onclick = () => {
-  const names = !$('map').classList.contains('names');
-  setLabelMode(names);
-  save('showNames', names);
-};
+$('numberLabels').onclick = () => setLabelMode(false);
+$('nameLabels').onclick = () => setLabelMode(true);
 
 const labels = {A001:'안내|보관',A034:'비즈니스|라운지',B001:'쇼케이스관',B020:'카페',B047:'다목적|공간',B075:'기획관',B121:'KCDF 홍보관',B122:'마루누마|예술의 숲',B123:'KCDF 홍보관',C002:'전통공예 라운지',G003:'VIP 라운지',E013:'프레스'};
 $('floor').innerHTML = booths.map(b => {
