@@ -64,7 +64,7 @@
       <div id="planner" hidden>
         <div class="line"><h2>방문 순서 <b id="number"></b></h2><button id="clear">전체 삭제</button></div>
         <label>출발지 <select id="start"><option value="auto">가까운 출입구</option><option value="right">A1·A2 출입구</option><option value="left">A3·A4 출입구</option></select></label>
-        <div class="line"><button id="loadLikes">찜한 부스 추가</button><button id="addStop">+ 부스 선택</button></div>
+        <div class="line"><button id="loadLikes">찜한 부스만</button><button id="addStop">+ 부스 선택</button></div>
         <p id="routeNote"></p>
       </div>
       <div id="list"></div>
@@ -102,6 +102,11 @@
 <dialog id="picker" aria-label="방문할 부스 선택">
   <div class="line"><h2>방문할 부스 선택</h2><button data-close aria-label="닫기"><i data-icon="close"></i></button></div>
   <input type="search" id="find" placeholder="부스 번호, 참가사, 소재 검색" aria-label="동선에 추가할 부스 검색">
+  <div class="line bulk">
+    <select id="group" aria-label="방문할 전시관"><option value="">전체 참가사</option></select>
+    <button id="selectAll">전체 선택</button>
+    <button id="unselect">선택 해제</button>
+  </div>
   <div id="choices"></div>
   <button class="primary" data-close id="done">완료</button>
 </dialog>

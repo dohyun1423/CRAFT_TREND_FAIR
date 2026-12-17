@@ -50,6 +50,11 @@ function save(key,value) {
 const restore = key => new Set(read(key,[]).filter(no => byNo.has(no)));
 const liked = restore('likes');
 const stops = restore('stops');
+for (const [key,[title]] of Object.entries(zones)) {
+  $('group').add(new Option(title,key));
+}
+const ordered = [...booths].sort((a,b)=>a.no.localeCompare(b.no));
+for (const b of ordered) $('start').add(new Option(b.no+' · '+b.name,b.no));
 $('start').value = read('door','auto');
 let tab = 'browse', filter = '', router, toastTimer;
 function toast(text) {
@@ -273,12 +278,20 @@ function plan() {
     return;
   }
   router ??= makeRouter(booths);
-  const {door,order,line} = router(stops,start);
-  const entry = door==='left'?'A3·A4':'A1·A2';
-  $('routeNote').textContent = entry+' 출발 · 배치도 통로를 기준으로 계산한 추천 순서입니다.';
+  const targets = [...stops].filter(no=>no!==start);
+  const {door,order,line} = router(targets,start);
+  const entry = byNo.has(door) ? door : door==='left'?'A3·A4':'A1·A2';
+  $('number').textContent = order.length;
+  $('routeNote').textContent = entry+' 출발 · 배치도 통로 기준 추천 순서';
   $('path').innerHTML = `<polyline points="${line.join(' ')}" fill="none" stroke="#c53818" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${line[0][0]}" cy="${line[0][1]}" r="8" fill="#c53818"/>`;
   mark(order,true);
-  $('list').innerHTML = order.map((no,i)=>row(byNo.get(no),'plan',i)).join('');
+  if (byNo.has(door)) {
+    cells.get(door).classList.remove('faded');
+    const [x,y] = center(byNo.get(door));
+    $('markers').insertAdjacentHTML('beforeend',`<circle cx="${x}" cy="${y}" r="14" fill="#213b34"/><text x="${x}" y="${y+4}" style="font-size:11px">출발</text>`);
+  }
+  $('list').innerHTML = order.map((no,i)=>row(byNo.get(no),'plan',i)).join('') ||
+    '<p class="empty">출발지 외에 방문할 곳을 추가하세요.</p>';
 }
 function persistStops() {
   save('stops',[...stops]);
@@ -288,7 +301,10 @@ function addLikes() {
   liked.forEach(no=>stops.add(no));
   persistStops();
 }
-$('loadLikes').onclick = addLikes;
+$('loadLikes').onclick = () => {
+  stops.clear();
+  addLikes();
+};
 $('start').onchange=()=>{save('door',$('start').value);plan();};
 $('clear').onclick=()=>{
   if (confirm('동선에서 모든 부스를 뺄까요?')) {
@@ -296,19 +312,38 @@ $('clear').onclick=()=>{
     persistStops();
   }
 };
+function pickResults() {
+  const group = $('group').value;
+  const text = $('find').value.trim();
+  return booths.filter(matches(text)).filter(b => {
+    if (group) return b.id && b.no.startsWith(group);
+    return b.id || text;
+  });
+}
 function choices() {
   const scroll=$('choices').scrollTop;
-  $('choices').innerHTML=booths.filter(matches($('find').value)).map(b=>row(b,'pick')).join('') || '<p class="empty">검색 결과가 없습니다.</p>';
+  $('choices').innerHTML=pickResults().map(b=>row(b,'pick')).join('') || '<p class="empty">검색 결과가 없습니다.</p>';
   $('choices').scrollTop=scroll;
   $('done').textContent=stops.size+'곳 선택 완료';
 }
 $('addStop').onclick=()=>{
   $('find').value='';
+  $('group').value='';
   choices();
   $('picker').showModal();
   $('choices').scrollTop=0;
 };
-$('find').oninput=()=>{choices();$('choices').scrollTop=0;};
+$('group').onchange=$('find').oninput=()=>{choices();$('choices').scrollTop=0;};
+function selectGroup(add) {
+  for (const b of pickResults()) {
+    if (add) stops.add(b.no);
+    else stops.delete(b.no);
+  }
+  persistStops();
+  choices();
+}
+$('selectAll').onclick=()=>selectGroup(true);
+$('unselect').onclick=()=>selectGroup(false);
 $('go').onclick=()=>{
   if(tab==='plan') switchTo('browse');
   else { addLikes();switchTo('plan'); }

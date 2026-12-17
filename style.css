@@ -107,6 +107,10 @@ select,#clear{font-size:13px;color:var(--dim)}
 .secondary{background:var(--soft);color:var(--ink)}
 footer.wrap{padding:22px 0 26px;display:flex;align-items:center;gap:7px;color:var(--dim);font-size:12px}
 #planner label{display:flex;justify-content:space-between;margin:15px 0;padding:11px;background:var(--soft);border-radius:8px;font-size:14px}
+#start{max-width:75%;text-overflow:ellipsis}
+.bulk{font-size:13px}
+.bulk button{flex:none;padding:8px 6px;background:var(--soft);border-radius:7px}
+.bulk select{flex:1}
 #planner .line:nth-child(3) button{flex:1;padding:9px 3px;border-radius:8px;font-size:13px}
 #planner p{font-size:13px;color:var(--dim);margin-top:12px;word-break:keep-all}
 button:disabled{opacity:.5;cursor:default}
